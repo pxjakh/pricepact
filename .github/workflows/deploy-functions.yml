@@ -1,0 +1,26 @@
+name: Deploy server functions
+
+# Deploys the AI agents (supabase/functions) whenever they change on main.
+# Needs: repository secret SUPABASE_ACCESS_TOKEN (supabase.com > Account > Access Tokens)
+# and repository variable SUPABASE_PROJECT_REF (the id in your project's URL).
+on:
+  push:
+    branches: [main]
+    paths: ['supabase/functions/**']
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: supabase/setup-cli@v1
+        with:
+          version: latest
+      - name: Deploy functions
+        run: |
+          for fn in scope-agent price-advisor negotiate; do
+            supabase functions deploy "$fn" --project-ref "${{ vars.SUPABASE_PROJECT_REF }}"
+          done

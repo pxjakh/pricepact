@@ -24,6 +24,20 @@ jobs:
         env:
           EXPO_BASE_URL: /pricepact
 
+  functions:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - name: Type-check server functions
+        working-directory: supabase/functions
+        run: deno check */index.ts
+      - name: Test negotiation engine
+        working-directory: supabase/functions
+        run: deno test _shared/
+
   database:
     runs-on: ubuntu-latest
     services:

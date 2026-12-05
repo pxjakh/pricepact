@@ -10,3 +10,4 @@ web-build/
 supabase/.temp/
 supabase/.branches/
 coverage/
+supabase/functions/deno.lock
