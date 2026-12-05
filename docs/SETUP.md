@@ -59,4 +59,4 @@ These go in **Supabase > Edge Functions > Secrets**, never in the repo, the app 
 
 `scripts/test-db.sh` needs a running Postgres 15+ (Postgres.app on Mac works). It creates a throwaway `pricepact_test` database, applies a small stand-in for Supabase's `auth` schema, runs every migration, then runs every `supabase/tests/*_test.sql` file. Set `PGHOST`, `PGPORT` and `PGUSER` if your Postgres isn't on `/tmp:5433` as `postgres`.
 
-Server function tests need Deno 2: `deno test supabase/functions/_shared/` and `deno check supabase/functions/*/index.ts`.
+Server function tests need Deno 2: run from `supabase/functions`: `deno test _shared/` and `deno check */index.ts`.
