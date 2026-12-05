@@ -4,6 +4,9 @@ import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { Platform, Share, StyleSheet, View } from 'react-native';
 
+import { NegotiationPanel } from '@/components/negotiation-panel';
+import { PricePanel } from '@/components/price-panel';
+import { ScopePanel } from '@/components/scope-panel';
 import { StageTracker } from '@/components/stage-tracker';
 import { Badge, Body, Button, Card, Field, Heading, Loading, Notice, Screen } from '@/components/ui';
 import { createInvite, deleteDraftJob, getJob, listInvites, type JobWithPeople } from '@/lib/api';
@@ -56,8 +59,11 @@ export default function JobDetail() {
       <Heading>{job.title}</Heading>
       <Badge label={JOB_STATUS_LABELS[job.status]} tone="brand" />
       <StageTracker status={job.status} />
+      {job.customer_id ? <DealStage job={job} side={isContractor ? 'contractor' : 'customer'} onChange={load} /> : null}
+
 
       <Card>
+        <Heading level={2}>Job details</Heading>
         <Row label="Type of work" value={job.trade} />
         <Row label="Address" value={job.address || '—'} />
         <Row label="Contractor" value={`${job.business?.name ?? ''} (${job.contractor?.full_name ?? ''})`} />
@@ -73,15 +79,6 @@ export default function JobDetail() {
         <InviteSection jobId={job.id} invites={invites} onChange={load} />
       ) : null}
 
-      {job.customer_id ? (
-        <Card>
-          <Heading level={2}>Next: define the scope</Heading>
-          <Body muted>
-            The customer describes the project, the Scope Agent turns it into a clear list, and you both confirm it.
-            This step is being built now.
-          </Body>
-        </Card>
-      ) : null}
 
       {isContractor && !job.customer_id ? (
         <Button
@@ -100,6 +97,42 @@ export default function JobDetail() {
       {error ? <Notice tone="danger">{error}</Notice> : null}
     </Screen>
   );
+}
+
+function DealStage({
+  job,
+  side,
+  onChange,
+}: {
+  job: JobWithPeople;
+  side: 'contractor' | 'customer';
+  onChange: () => void;
+}) {
+  const otherName =
+    side === 'contractor' ? job.customer?.full_name || 'the customer' : job.business?.name || 'the contractor';
+  switch (job.status) {
+    case 'scoping':
+      return <ScopePanel jobId={job.id} side={side} otherName={otherName} onAdvance={onChange} />;
+    case 'pricing':
+      return <PricePanel jobId={job.id} side={side} otherName={otherName} onAdvance={onChange} />;
+    case 'negotiating':
+      return <NegotiationPanel jobId={job.id} side={side} otherName={otherName} onChange={onChange} />;
+    case 'signing':
+      return (
+        <>
+          <NegotiationPanel jobId={job.id} side={side} otherName={otherName} onChange={() => {}} />
+          <Card>
+            <Heading level={2}>Next: sign the agreement</Heading>
+            <Body muted>
+              The Contract Agent will write a plain-language agreement from the confirmed scope and this price. You’ll
+              both review and e-sign it. This step is being built now.
+            </Body>
+          </Card>
+        </>
+      );
+    default:
+      return null;
+  }
 }
 
 function Row({ label, value }: { label: string; value: string }) {
